@@ -114,6 +114,7 @@ void main() {
             items: const [],
             assignedToId: 5,
             createById: 5,
+            scheduledNotifyInstanceId: UuidValue.fromString('00000000-0000-0000-0000-000000000000'),
           ),
         );
         expect(personalOnly.scope, equals(TaskScope.personal));
@@ -135,6 +136,7 @@ void main() {
             items: const [],
             assignedToId: 5,
             createById: 5,
+            scheduledNotifyInstanceId: UuidValue.fromString('00000000-0000-0000-0000-000000000000'),
           ),
         );
         expect(mappedDonePersonal.scope, equals(TaskScope.personal));

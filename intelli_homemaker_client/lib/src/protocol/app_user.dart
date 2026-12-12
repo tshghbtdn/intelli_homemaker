@@ -22,12 +22,14 @@ abstract class AppUser
     this.id,
     required this.authUserId,
     this.authUser,
+    this.fcmToken,
   });
 
   factory AppUser({
     int? id,
     required _isc.UuidValue authUserId,
     _iacc.AuthUser? authUser,
+    String? fcmToken,
   }) = _AppUserImpl;
 
   factory AppUser.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -41,6 +43,7 @@ abstract class AppUser
           : _ihwr3b3k.Protocol().deserialize<_iacc.AuthUser>(
               jsonSerialization['authUser'],
             ),
+      fcmToken: jsonSerialization['fcmToken'] as String?,
     );
   }
 
@@ -53,6 +56,8 @@ abstract class AppUser
 
   _iacc.AuthUser? authUser;
 
+  String? fcmToken;
+
   /// Returns a shallow copy of this [AppUser]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -60,6 +65,7 @@ abstract class AppUser
     int? id,
     _isc.UuidValue? authUserId,
     _iacc.AuthUser? authUser,
+    String? fcmToken,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -68,6 +74,7 @@ abstract class AppUser
       if (id != null) 'id': id,
       'authUserId': authUserId.toJson(),
       if (authUser != null) 'authUser': authUser?.toJson(),
+      if (fcmToken != null) 'fcmToken': fcmToken,
     };
   }
 
@@ -78,6 +85,7 @@ abstract class AppUser
       if (id != null) 'id': id,
       'authUserId': authUserId.toJson(),
       if (authUser != null) 'authUser': authUser?.toJson(),
+      if (fcmToken != null) 'fcmToken': fcmToken,
     };
   }
 
@@ -94,10 +102,12 @@ class _AppUserImpl extends AppUser {
     int? id,
     required _isc.UuidValue authUserId,
     _iacc.AuthUser? authUser,
+    String? fcmToken,
   }) : super._(
          id: id,
          authUserId: authUserId,
          authUser: authUser,
+         fcmToken: fcmToken,
        );
 
   /// Returns a shallow copy of this [AppUser]
@@ -108,6 +118,7 @@ class _AppUserImpl extends AppUser {
     Object? id = _Undefined,
     _isc.UuidValue? authUserId,
     Object? authUser = _Undefined,
+    Object? fcmToken = _Undefined,
   }) {
     return AppUser(
       id: id is int? ? id : this.id,
@@ -115,6 +126,7 @@ class _AppUserImpl extends AppUser {
       authUser: authUser is _iacc.AuthUser?
           ? authUser
           : this.authUser?.copyWith(),
+      fcmToken: fcmToken is String? ? fcmToken : this.fcmToken,
     );
   }
 }

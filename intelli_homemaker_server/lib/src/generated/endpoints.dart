@@ -2184,6 +2184,26 @@ class Endpoints extends _is.EndpointDispatch {
                         params['fullName'],
                       ),
         ),
+        'updateFcmToken': _is.MethodConnector(
+          name: 'updateFcmToken',
+          params: {
+            'fcmToken': _is.ParameterDescription(
+              name: 'fcmToken',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['userProfile'] as _i5r4pchv.UserProfileEndpoint)
+                      .updateFcmToken(
+                        session,
+                        params['fcmToken'],
+                      ),
+        ),
         'deleteMe': _is.MethodConnector(
           name: 'deleteMe',
           params: {},

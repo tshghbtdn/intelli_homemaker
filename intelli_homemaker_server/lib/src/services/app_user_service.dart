@@ -51,6 +51,28 @@ class AppUserService {
     );
   }
 
+  /// Cập nhật hoặc xóa (`null`) FCM token cho [appUserId].
+  Future<AppUser> updateFcmToken(
+    Session session,
+    int appUserId,
+    String? fcmToken,
+  ) async {
+    final existing = await AppUser.db.findById(session, appUserId);
+    if (existing == null) {
+      throw const NotFoundException('Người dùng không tồn tại.');
+    }
+
+    final normalized = fcmToken?.trim();
+    final updated = existing.copyWith(
+      fcmToken: (normalized == null || normalized.isEmpty) ? null : normalized,
+    );
+    return AppUser.db.updateRow(
+      session,
+      updated,
+      columns: (t) => [t.fcmToken],
+    );
+  }
+
   /// Lấy danh sách tất cả [AppUser] kèm thông tin [AuthUser].
   Future<List<AppUser>> listAll(
     Session session, {
