@@ -1,0 +1,7 @@
+class: MealRecipeSuggestion
+fields:
+  mealRecipe: MealRecipe
+  missingFoodItems: List<FoodItem>
+  score: double
+  matchRatio: double
+  expiryScore: double

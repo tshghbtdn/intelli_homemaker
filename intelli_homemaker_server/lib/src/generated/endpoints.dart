@@ -19,6 +19,10 @@ import 'package:intelli_homemaker_server/src/generated/meal_plan_entry.dart'
     as _iex3noqm;
 import 'package:intelli_homemaker_server/src/generated/meal_recipe.dart'
     as _ivpng59x;
+import 'package:intelli_homemaker_server/src/generated/meal_suggestion_range.dart'
+    as _i6kagzvg;
+import 'package:intelli_homemaker_server/src/generated/meal_suggestion_sort.dart'
+    as _iiz1bjye;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
@@ -33,6 +37,7 @@ import '../endpoints/fridge_stats_endpoint.dart' as _ivbwkp4f;
 import '../endpoints/image_endpoint.dart' as _iu0td00j;
 import '../endpoints/meal_plan_entry_endpoint.dart' as _i9wzaosp;
 import '../endpoints/meal_recipe_endpoint.dart' as _iw8wqjnk;
+import '../endpoints/meal_suggestion_endpoint.dart' as _iigivsz3;
 import '../endpoints/system/app_user_admin_endpoint.dart' as _ifaoy76d;
 import '../endpoints/system/category_admin_endpoint.dart' as _iis72jmi;
 import '../endpoints/system/category_endpoint.dart' as _iwsngajf;
@@ -98,6 +103,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'mealRecipe',
+          null,
+        ),
+      'mealSuggestion': _iigivsz3.MealSuggestionEndpoint()
+        ..initialize(
+          server,
+          'mealSuggestion',
           null,
         ),
       'userAdmin': _ifaoy76d.UserAdminEndpoint()
@@ -1444,6 +1455,45 @@ class Endpoints extends _is.EndpointDispatch {
                         session,
                         limit: params['limit'],
                         offset: params['offset'],
+                      ),
+        ),
+      },
+    );
+    connectors['mealSuggestion'] = _is.EndpointConnector(
+      name: 'mealSuggestion',
+      endpoint: endpoints['mealSuggestion']!,
+      methodConnectors: {
+        'suggestForFamily': _is.MethodConnector(
+          name: 'suggestForFamily',
+          params: {
+            'familyGroupId': _is.ParameterDescription(
+              name: 'familyGroupId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'sort': _is.ParameterDescription(
+              name: 'sort',
+              type: _is.getType<_iiz1bjye.MealSuggestionSort?>(),
+              nullable: true,
+            ),
+            'range': _is.ParameterDescription(
+              name: 'range',
+              type: _is.getType<_i6kagzvg.MealSuggestionRange?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mealSuggestion']
+                          as _iigivsz3.MealSuggestionEndpoint)
+                      .suggestForFamily(
+                        session,
+                        params['familyGroupId'],
+                        sort: params['sort'],
+                        range: params['range'],
                       ),
         ),
       },
