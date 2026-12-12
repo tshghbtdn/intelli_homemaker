@@ -1,3 +1,4 @@
+import 'package:intelli_homemaker_server/src/services/app_user_service.dart';
 import 'package:intelli_homemaker_server/src/services/service_exceptions.dart';
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
@@ -76,6 +77,20 @@ class UserProfileEndpoint extends UserProfileEditBaseEndpoint {
     }
     await _ensureProfileExists(session, authInfo.authUserId);
     return super.changeFullName(session, fullName);
+  }
+
+  /// Cập nhật hoặc xóa (`null`) FCM token của người dùng hiện tại.
+  Future<void> updateFcmToken(Session session, String? fcmToken) async {
+    final authInfo = session.authenticated;
+    if (authInfo == null) {
+      throw const ForbiddenException('Yêu cầu đăng nhập.');
+    }
+    final appUsers = AppUserService();
+    final appUser = await appUsers.getOrCreateByAuthUserId(
+      session,
+      authInfo.authUserId,
+    );
+    await appUsers.updateFcmToken(session, appUser.id!, fcmToken);
   }
 
   /// Tự xóa tài khoản của chính mình.
