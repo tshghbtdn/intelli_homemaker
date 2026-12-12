@@ -23,12 +23,14 @@ abstract class AppUser
     this.id,
     required this.authUserId,
     this.authUser,
+    this.fcmToken,
   });
 
   factory AppUser({
     int? id,
     required _is.UuidValue authUserId,
     _iacs.AuthUser? authUser,
+    String? fcmToken,
   }) = _AppUserImpl;
 
   factory AppUser.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -42,6 +44,7 @@ abstract class AppUser
           : _i6dd99fd.Protocol().deserialize<_iacs.AuthUser>(
               jsonSerialization['authUser'],
             ),
+      fcmToken: jsonSerialization['fcmToken'] as String?,
     );
   }
 
@@ -56,6 +59,8 @@ abstract class AppUser
 
   _iacs.AuthUser? authUser;
 
+  String? fcmToken;
+
   @override
   _is.Table<int?> get table => t;
 
@@ -66,6 +71,7 @@ abstract class AppUser
     int? id,
     _is.UuidValue? authUserId,
     _iacs.AuthUser? authUser,
+    String? fcmToken,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -74,6 +80,7 @@ abstract class AppUser
       if (id != null) 'id': id,
       'authUserId': authUserId.toJson(),
       if (authUser != null) 'authUser': authUser?.toJson(),
+      if (fcmToken != null) 'fcmToken': fcmToken,
     };
   }
 
@@ -84,6 +91,7 @@ abstract class AppUser
       if (id != null) 'id': id,
       'authUserId': authUserId.toJson(),
       if (authUser != null) 'authUser': authUser?.toJson(),
+      if (fcmToken != null) 'fcmToken': fcmToken,
     };
   }
 
@@ -122,10 +130,12 @@ class _AppUserImpl extends AppUser {
     int? id,
     required _is.UuidValue authUserId,
     _iacs.AuthUser? authUser,
+    String? fcmToken,
   }) : super._(
          id: id,
          authUserId: authUserId,
          authUser: authUser,
+         fcmToken: fcmToken,
        );
 
   /// Returns a shallow copy of this [AppUser]
@@ -136,6 +146,7 @@ class _AppUserImpl extends AppUser {
     Object? id = _Undefined,
     _is.UuidValue? authUserId,
     Object? authUser = _Undefined,
+    Object? fcmToken = _Undefined,
   }) {
     return AppUser(
       id: id is int? ? id : this.id,
@@ -143,6 +154,7 @@ class _AppUserImpl extends AppUser {
       authUser: authUser is _iacs.AuthUser?
           ? authUser
           : this.authUser?.copyWith(),
+      fcmToken: fcmToken is String? ? fcmToken : this.fcmToken,
     );
   }
 }
@@ -156,6 +168,11 @@ class AppUserUpdateTable extends _is.UpdateTable<AppUserTable> {
     table.authUserId,
     value,
   );
+
+  _is.ColumnValue<String, String> fcmToken(String? value) => _is.ColumnValue(
+    table.fcmToken,
+    value,
+  );
 }
 
 class AppUserTable extends _is.Table<int?> {
@@ -165,6 +182,10 @@ class AppUserTable extends _is.Table<int?> {
       'authUserId',
       this,
     );
+    fcmToken = _is.ColumnString(
+      'fcmToken',
+      this,
+    );
   }
 
   late final AppUserUpdateTable updateTable;
@@ -172,6 +193,8 @@ class AppUserTable extends _is.Table<int?> {
   late final _is.ColumnUuid authUserId;
 
   _iacs.AuthUserTable? _authUser;
+
+  late final _is.ColumnString fcmToken;
 
   _iacs.AuthUserTable get authUser {
     if (_authUser != null) return _authUser!;
@@ -190,6 +213,7 @@ class AppUserTable extends _is.Table<int?> {
   List<_is.Column> get columns => [
     id,
     authUserId,
+    fcmToken,
   ];
 
   @override

@@ -1277,6 +1277,14 @@ class EndpointUserProfile extends _iacc.EndpointUserProfileEditBase {
         {'fullName': fullName},
       );
 
+  /// Cập nhật hoặc xóa (`null`) FCM token của người dùng hiện tại.
+  _ida.Future<void> updateFcmToken(String? fcmToken) =>
+      caller.callServerEndpoint<void>(
+        'userProfile',
+        'updateFcmToken',
+        {'fcmToken': fcmToken},
+      );
+
   /// Tự xóa tài khoản của chính mình.
   _ida.Future<void> deleteMe() => caller.callServerEndpoint<void>(
     'userProfile',

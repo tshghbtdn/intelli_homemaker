@@ -2,6 +2,7 @@ class: AppUser
 table: app_user
 fields:
   authUser: module:serverpod_auth_core:AuthUser?, relation(onDelete=Cascade)
+  fcmToken: String?
 
 indexes:
   app_user_auth_user_id_unique_idx:

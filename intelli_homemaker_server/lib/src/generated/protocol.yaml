@@ -102,6 +102,7 @@ userProfile:
   - get:
   - changeUserName:
   - changeFullName:
+  - updateFcmToken:
   - deleteMe:
   - removeUserImage:
   - setUserImage:
