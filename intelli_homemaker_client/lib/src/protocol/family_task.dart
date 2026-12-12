@@ -22,7 +22,7 @@ abstract class FamilyTask
     implements _isc.SerializableModel, _isc.ProtocolSerialization {
   FamilyTask._({
     this.id,
-    required this.scheduledNotifyInstanceId,
+    this.scheduledNotifyInstanceId,
     this.scheduledNotifyInstance,
     this.name,
     this.description,
@@ -40,7 +40,7 @@ abstract class FamilyTask
 
   factory FamilyTask({
     _isc.UuidValue? id,
-    required _isc.UuidValue scheduledNotifyInstanceId,
+    _isc.UuidValue? scheduledNotifyInstanceId,
     _i17kiril.ScheduledNotifyInstance? scheduledNotifyInstance,
     String? name,
     String? description,
@@ -61,9 +61,12 @@ abstract class FamilyTask
       id: jsonSerialization['id'] == null
           ? null
           : _isc.UuidValueJsonExtension.fromJson(jsonSerialization['id']),
-      scheduledNotifyInstanceId: _isc.UuidValueJsonExtension.fromJson(
-        jsonSerialization['scheduledNotifyInstanceId'],
-      ),
+      scheduledNotifyInstanceId:
+          jsonSerialization['scheduledNotifyInstanceId'] == null
+          ? null
+          : _isc.UuidValueJsonExtension.fromJson(
+              jsonSerialization['scheduledNotifyInstanceId'],
+            ),
       scheduledNotifyInstance:
           jsonSerialization['scheduledNotifyInstance'] == null
           ? null
@@ -110,7 +113,7 @@ abstract class FamilyTask
   /// the id will be null.
   _isc.UuidValue? id;
 
-  _isc.UuidValue scheduledNotifyInstanceId;
+  _isc.UuidValue? scheduledNotifyInstanceId;
 
   _i17kiril.ScheduledNotifyInstance? scheduledNotifyInstance;
 
@@ -163,7 +166,8 @@ abstract class FamilyTask
     return {
       '__className__': 'FamilyTask',
       if (id != null) 'id': id?.toJson(),
-      'scheduledNotifyInstanceId': scheduledNotifyInstanceId.toJson(),
+      if (scheduledNotifyInstanceId != null)
+        'scheduledNotifyInstanceId': scheduledNotifyInstanceId?.toJson(),
       if (scheduledNotifyInstance != null)
         'scheduledNotifyInstance': scheduledNotifyInstance?.toJson(),
       if (name != null) 'name': name,
@@ -186,7 +190,8 @@ abstract class FamilyTask
     return {
       '__className__': 'FamilyTask',
       if (id != null) 'id': id?.toJson(),
-      'scheduledNotifyInstanceId': scheduledNotifyInstanceId.toJson(),
+      if (scheduledNotifyInstanceId != null)
+        'scheduledNotifyInstanceId': scheduledNotifyInstanceId?.toJson(),
       if (scheduledNotifyInstance != null)
         'scheduledNotifyInstance': scheduledNotifyInstance?.toJsonForProtocol(),
       if (name != null) 'name': name,
@@ -215,7 +220,7 @@ class _Undefined {}
 class _FamilyTaskImpl extends FamilyTask {
   _FamilyTaskImpl({
     _isc.UuidValue? id,
-    required _isc.UuidValue scheduledNotifyInstanceId,
+    _isc.UuidValue? scheduledNotifyInstanceId,
     _i17kiril.ScheduledNotifyInstance? scheduledNotifyInstance,
     String? name,
     String? description,
@@ -253,7 +258,7 @@ class _FamilyTaskImpl extends FamilyTask {
   @override
   FamilyTask copyWith({
     Object? id = _Undefined,
-    _isc.UuidValue? scheduledNotifyInstanceId,
+    Object? scheduledNotifyInstanceId = _Undefined,
     Object? scheduledNotifyInstance = _Undefined,
     Object? name = _Undefined,
     Object? description = _Undefined,
@@ -270,8 +275,9 @@ class _FamilyTaskImpl extends FamilyTask {
   }) {
     return FamilyTask(
       id: id is _isc.UuidValue? ? id : this.id,
-      scheduledNotifyInstanceId:
-          scheduledNotifyInstanceId ?? this.scheduledNotifyInstanceId,
+      scheduledNotifyInstanceId: scheduledNotifyInstanceId is _isc.UuidValue?
+          ? scheduledNotifyInstanceId
+          : this.scheduledNotifyInstanceId,
       scheduledNotifyInstance:
           scheduledNotifyInstance is _i17kiril.ScheduledNotifyInstance?
           ? scheduledNotifyInstance

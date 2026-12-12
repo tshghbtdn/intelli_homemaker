@@ -2,7 +2,7 @@ class: FamilyTask
 table: family_task
 fields:
   id: UuidValue?, defaultPersist=random_v7
-  scheduledNotifyInstance: ScheduledNotifyInstance?, relation
+  scheduledNotifyInstance: ScheduledNotifyInstance?, relation(optional, onDelete=SetNull)
   name: String?, defaultPersist=''
   description: String?, defaultPersist=''
   items: List<FoodItemInstance>
