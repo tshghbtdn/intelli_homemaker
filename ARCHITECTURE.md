@@ -130,6 +130,10 @@ Tất cả model được định nghĩa trong `intelli_homemaker_server/lib/src
   - `createdAt`: `DateTime?`.
 - **`MealRecipeStep`** (Value Object):
   - `description`: `String?`.
+- **`MealRecipeSuggestion`** (DTO không bảng):
+  - `mealRecipe`: `MealRecipe`, `missingFoodItems`: `List<FoodItem>`, `score`: `double`, `matchRatio`: `double`, `expiryScore`: `double`.
+- **`MealSuggestionSort`** (Enum): `smart`, `expiringFirst`, `matchRatio`.
+- **`MealSuggestionRange`** (Enum): `all`, `personal`, `publicOnly`.
 - **`MealPlanEntry`** (`table: meal_plan_entry`):
   - Lịch lên kế hoạch bữa ăn của gia đình.
   - `id`: `UuidValue` (gen_random_uuid_v7).
@@ -209,6 +213,9 @@ Nằm trong `intelli_homemaker_server/lib/src/services/`:
   - `create(session, recipe, {creatorAppUserId})`: Tạo công thức mới (validate name, ingredients, steps; gán creatorId).
   - `update(session, recipe, {callerAppUserId})`: Sửa công thức (chỉ creator mới có quyền sửa).
   - `delete(session, id, {callerAppUserId})`: Xóa công thức (chỉ creator mới có quyền xóa).
+- **`MealSuggestionService`** (`meal_suggestion_service.dart`):
+  - Gợi ý bữa ăn thuần tính toán (không bảng riêng) theo `familyGroupId` dựa trên `FridgeItem` còn hạn (bỏ qua đồ quá hạn; 0–2 ngày = 3đ, 3–4 ngày = 1đ).
+  - Hỗ trợ 3 phạm vi `MealSuggestionRange` (`all`: bookmark + tối đa 20 công thức `isPublic`; `personal`: chỉ bookmark; `publicOnly`: tối đa 30 công thức `isPublic`) và 3 chế độ sắp xếp `MealSuggestionSort` (`smart`, `expiringFirst`, `matchRatio`) kèm tie-breaker và `missingFoodItems`.
 - **`FoodItemService`** (`system/food_item_service.dart`):
   - Tìm kiếm và quản trị danh mục thực phẩm gốc.
   - Tích hợp `StringHelper` để tìm kiếm không phân biệt hoa thường và không phân biệt dấu tiếng Việt (ví dụ "ca" khớp "Cá hồi").
@@ -277,6 +284,8 @@ Nằm trong `intelli_homemaker_server/lib/src/endpoints/`:
   - `saveBookmark(recipeId)` / `removeBookmark(recipeId)`: Thao tác bookmark công thức.
   - `update(recipe)`: Cập nhật công thức (chỉ creator mới có quyền sửa).
   - `delete(id)`: Xóa công thức (chỉ creator mới có quyền xóa).
+- **`MealSuggestionEndpoint`** (`meal_suggestion_endpoint.dart`, `requireLogin => true`):
+  - `suggestForFamily(familyGroupId, {sort, range})`: Kiểm tra tư cách thành viên `familyGroupId` và trả về `List<MealRecipeSuggestion>`.
 - **`UserProfileEndpoint`** (`user_profile_endpoint.dart`):
   - Kế thừa `UserProfileEditBaseEndpoint` của Serverpod Auth Core:
     - `get`: Lấy thông tin hồ sơ người dùng (`UserProfileModel`: email, userName, fullName), tự động khởi tạo hồ sơ nếu chưa có.

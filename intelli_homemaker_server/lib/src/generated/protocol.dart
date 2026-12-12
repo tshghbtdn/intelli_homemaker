@@ -31,6 +31,8 @@ import 'package:intelli_homemaker_server/src/generated/meal_plan_entry.dart'
     as _iex3noqm;
 import 'package:intelli_homemaker_server/src/generated/meal_recipe.dart'
     as _ivpng59x;
+import 'package:intelli_homemaker_server/src/generated/meal_recipe_suggestion.dart'
+    as _i4b37i29;
 import 'package:intelli_homemaker_server/src/generated/measuring_unit.dart'
     as _iimgs5v6;
 import 'package:serverpod/protocol.dart' as _isp;
@@ -55,6 +57,9 @@ import 'meal_plan_entry.dart' as _iecttyo8;
 import 'meal_recipe.dart' as _i4hta2am;
 import 'meal_recipe_bookmark.dart' as _ijuwyk0r;
 import 'meal_recipe_step.dart' as _i19tcbi3;
+import 'meal_recipe_suggestion.dart' as _i23pzbri;
+import 'meal_suggestion_range.dart' as _i8fbw743;
+import 'meal_suggestion_sort.dart' as _iixjjjrc;
 import 'measuring_unit.dart' as _ildps4zx;
 import 'scheduled_notify_instance.dart' as _i17kiril;
 export 'app_user.dart';
@@ -73,6 +78,9 @@ export 'meal_plan_entry.dart';
 export 'meal_recipe.dart';
 export 'meal_recipe_bookmark.dart';
 export 'meal_recipe_step.dart';
+export 'meal_recipe_suggestion.dart';
+export 'meal_suggestion_range.dart';
+export 'meal_suggestion_sort.dart';
 export 'measuring_unit.dart';
 export 'scheduled_notify_instance.dart';
 
@@ -357,8 +365,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         _isp.ColumnDefinition(
           name: 'scheduledNotifyInstanceId',
           columnType: _isp.ColumnType.uuid,
-          isNullable: false,
-          dartType: 'UuidValue',
+          isNullable: true,
+          dartType: 'UuidValue?',
         ),
         _isp.ColumnDefinition(
           name: 'name',
@@ -421,7 +429,7 @@ class Protocol extends _is.DatabaseSerializationManager {
           referenceTableSchema: 'public',
           referenceColumns: ['id'],
           onUpdate: _isp.ForeignKeyAction.noAction,
-          onDelete: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.setNull,
           matchType: null,
         ),
         _isp.ForeignKeyDefinition(
@@ -1118,6 +1126,15 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _i19tcbi3.MealRecipeStep) {
       return _i19tcbi3.MealRecipeStep.fromJson(data) as T;
     }
+    if (t == _i23pzbri.MealRecipeSuggestion) {
+      return _i23pzbri.MealRecipeSuggestion.fromJson(data) as T;
+    }
+    if (t == _i8fbw743.MealSuggestionRange) {
+      return _i8fbw743.MealSuggestionRange.fromJson(data) as T;
+    }
+    if (t == _iixjjjrc.MealSuggestionSort) {
+      return _iixjjjrc.MealSuggestionSort.fromJson(data) as T;
+    }
     if (t == _ildps4zx.MeasuringUnit) {
       return _ildps4zx.MeasuringUnit.fromJson(data) as T;
     }
@@ -1183,6 +1200,22 @@ class Protocol extends _is.DatabaseSerializationManager {
       return (data != null ? _i19tcbi3.MealRecipeStep.fromJson(data) : null)
           as T;
     }
+    if (t == _is.getType<_i23pzbri.MealRecipeSuggestion?>()) {
+      return (data != null
+              ? _i23pzbri.MealRecipeSuggestion.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_i8fbw743.MealSuggestionRange?>()) {
+      return (data != null
+              ? _i8fbw743.MealSuggestionRange.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_iixjjjrc.MealSuggestionSort?>()) {
+      return (data != null ? _iixjjjrc.MealSuggestionSort.fromJson(data) : null)
+          as T;
+    }
     if (t == _is.getType<_ildps4zx.MeasuringUnit?>()) {
       return (data != null ? _ildps4zx.MeasuringUnit.fromJson(data) : null)
           as T;
@@ -1225,6 +1258,12 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_iqti4kgg.FoodItem>) {
+      return (data as List)
+              .map((e) => deserialize<_iqti4kgg.FoodItem>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_i3powr5x.FamilyGroup>) {
       return (data as List)
               .map((e) => deserialize<_i3powr5x.FamilyGroup>(e))
@@ -1264,6 +1303,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == List<_ivpng59x.MealRecipe>) {
       return (data as List)
               .map((e) => deserialize<_ivpng59x.MealRecipe>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i4b37i29.MealRecipeSuggestion>) {
+      return (data as List)
+              .map((e) => deserialize<_i4b37i29.MealRecipeSuggestion>(e))
               .toList()
           as T;
     }
@@ -1321,6 +1366,9 @@ class Protocol extends _is.DatabaseSerializationManager {
       _i4hta2am.MealRecipe => 'MealRecipe',
       _ijuwyk0r.MealRecipeBookmark => 'MealRecipeBookmark',
       _i19tcbi3.MealRecipeStep => 'MealRecipeStep',
+      _i23pzbri.MealRecipeSuggestion => 'MealRecipeSuggestion',
+      _i8fbw743.MealSuggestionRange => 'MealSuggestionRange',
+      _iixjjjrc.MealSuggestionSort => 'MealSuggestionSort',
       _ildps4zx.MeasuringUnit => 'MeasuringUnit',
       _i17kiril.ScheduledNotifyInstance => 'ScheduledNotifyInstance',
       _ => null,
@@ -1372,6 +1420,12 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'MealRecipeBookmark';
       case _i19tcbi3.MealRecipeStep():
         return 'MealRecipeStep';
+      case _i23pzbri.MealRecipeSuggestion():
+        return 'MealRecipeSuggestion';
+      case _i8fbw743.MealSuggestionRange():
+        return 'MealSuggestionRange';
+      case _iixjjjrc.MealSuggestionSort():
+        return 'MealSuggestionSort';
       case _ildps4zx.MeasuringUnit():
         return 'MeasuringUnit';
       case _i17kiril.ScheduledNotifyInstance():
@@ -1449,6 +1503,15 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'MealRecipeStep') {
       return deserialize<_i19tcbi3.MealRecipeStep>(data['data']);
+    }
+    if (dataClassName == 'MealRecipeSuggestion') {
+      return deserialize<_i23pzbri.MealRecipeSuggestion>(data['data']);
+    }
+    if (dataClassName == 'MealSuggestionRange') {
+      return deserialize<_i8fbw743.MealSuggestionRange>(data['data']);
+    }
+    if (dataClassName == 'MealSuggestionSort') {
+      return deserialize<_iixjjjrc.MealSuggestionSort>(data['data']);
     }
     if (dataClassName == 'MeasuringUnit') {
       return deserialize<_ildps4zx.MeasuringUnit>(data['data']);

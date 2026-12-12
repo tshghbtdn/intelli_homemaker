@@ -31,6 +31,8 @@ import 'package:intelli_homemaker_client/src/protocol/meal_plan_entry.dart'
     as _ilmf0lor;
 import 'package:intelli_homemaker_client/src/protocol/meal_recipe.dart'
     as _i4di53mu;
+import 'package:intelli_homemaker_client/src/protocol/meal_recipe_suggestion.dart'
+    as _i3c28jfb;
 import 'package:intelli_homemaker_client/src/protocol/measuring_unit.dart'
     as _iwlxyl1a;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
@@ -54,6 +56,9 @@ import 'meal_plan_entry.dart' as _iecttyo8;
 import 'meal_recipe.dart' as _i4hta2am;
 import 'meal_recipe_bookmark.dart' as _ijuwyk0r;
 import 'meal_recipe_step.dart' as _i19tcbi3;
+import 'meal_recipe_suggestion.dart' as _i23pzbri;
+import 'meal_suggestion_range.dart' as _i8fbw743;
+import 'meal_suggestion_sort.dart' as _iixjjjrc;
 import 'measuring_unit.dart' as _ildps4zx;
 import 'scheduled_notify_instance.dart' as _i17kiril;
 export 'app_user.dart';
@@ -72,6 +77,9 @@ export 'meal_plan_entry.dart';
 export 'meal_recipe.dart';
 export 'meal_recipe_bookmark.dart';
 export 'meal_recipe_step.dart';
+export 'meal_recipe_suggestion.dart';
+export 'meal_suggestion_range.dart';
+export 'meal_suggestion_sort.dart';
 export 'measuring_unit.dart';
 export 'scheduled_notify_instance.dart';
 export 'client.dart';
@@ -158,6 +166,15 @@ class Protocol extends _isc.SerializationManager {
     if (t == _i19tcbi3.MealRecipeStep) {
       return _i19tcbi3.MealRecipeStep.fromJson(data) as T;
     }
+    if (t == _i23pzbri.MealRecipeSuggestion) {
+      return _i23pzbri.MealRecipeSuggestion.fromJson(data) as T;
+    }
+    if (t == _i8fbw743.MealSuggestionRange) {
+      return _i8fbw743.MealSuggestionRange.fromJson(data) as T;
+    }
+    if (t == _iixjjjrc.MealSuggestionSort) {
+      return _iixjjjrc.MealSuggestionSort.fromJson(data) as T;
+    }
     if (t == _ildps4zx.MeasuringUnit) {
       return _ildps4zx.MeasuringUnit.fromJson(data) as T;
     }
@@ -223,6 +240,22 @@ class Protocol extends _isc.SerializationManager {
       return (data != null ? _i19tcbi3.MealRecipeStep.fromJson(data) : null)
           as T;
     }
+    if (t == _isc.getType<_i23pzbri.MealRecipeSuggestion?>()) {
+      return (data != null
+              ? _i23pzbri.MealRecipeSuggestion.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_i8fbw743.MealSuggestionRange?>()) {
+      return (data != null
+              ? _i8fbw743.MealSuggestionRange.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_iixjjjrc.MealSuggestionSort?>()) {
+      return (data != null ? _iixjjjrc.MealSuggestionSort.fromJson(data) : null)
+          as T;
+    }
     if (t == _isc.getType<_ildps4zx.MeasuringUnit?>()) {
       return (data != null ? _ildps4zx.MeasuringUnit.fromJson(data) : null)
           as T;
@@ -265,6 +298,12 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_iqti4kgg.FoodItem>) {
+      return (data as List)
+              .map((e) => deserialize<_iqti4kgg.FoodItem>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_ia8mvgin.FamilyGroup>) {
       return (data as List)
               .map((e) => deserialize<_ia8mvgin.FamilyGroup>(e))
@@ -304,6 +343,12 @@ class Protocol extends _isc.SerializationManager {
     if (t == List<_i4di53mu.MealRecipe>) {
       return (data as List)
               .map((e) => deserialize<_i4di53mu.MealRecipe>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i3c28jfb.MealRecipeSuggestion>) {
+      return (data as List)
+              .map((e) => deserialize<_i3c28jfb.MealRecipeSuggestion>(e))
               .toList()
           as T;
     }
@@ -358,6 +403,9 @@ class Protocol extends _isc.SerializationManager {
       _i4hta2am.MealRecipe => 'MealRecipe',
       _ijuwyk0r.MealRecipeBookmark => 'MealRecipeBookmark',
       _i19tcbi3.MealRecipeStep => 'MealRecipeStep',
+      _i23pzbri.MealRecipeSuggestion => 'MealRecipeSuggestion',
+      _i8fbw743.MealSuggestionRange => 'MealSuggestionRange',
+      _iixjjjrc.MealSuggestionSort => 'MealSuggestionSort',
       _ildps4zx.MeasuringUnit => 'MeasuringUnit',
       _i17kiril.ScheduledNotifyInstance => 'ScheduledNotifyInstance',
       _ => null,
@@ -409,6 +457,12 @@ class Protocol extends _isc.SerializationManager {
         return 'MealRecipeBookmark';
       case _i19tcbi3.MealRecipeStep():
         return 'MealRecipeStep';
+      case _i23pzbri.MealRecipeSuggestion():
+        return 'MealRecipeSuggestion';
+      case _i8fbw743.MealSuggestionRange():
+        return 'MealSuggestionRange';
+      case _iixjjjrc.MealSuggestionSort():
+        return 'MealSuggestionSort';
       case _ildps4zx.MeasuringUnit():
         return 'MeasuringUnit';
       case _i17kiril.ScheduledNotifyInstance():
@@ -482,6 +536,15 @@ class Protocol extends _isc.SerializationManager {
     }
     if (dataClassName == 'MealRecipeStep') {
       return deserialize<_i19tcbi3.MealRecipeStep>(data['data']);
+    }
+    if (dataClassName == 'MealRecipeSuggestion') {
+      return deserialize<_i23pzbri.MealRecipeSuggestion>(data['data']);
+    }
+    if (dataClassName == 'MealSuggestionRange') {
+      return deserialize<_i8fbw743.MealSuggestionRange>(data['data']);
+    }
+    if (dataClassName == 'MealSuggestionSort') {
+      return deserialize<_iixjjjrc.MealSuggestionSort>(data['data']);
     }
     if (dataClassName == 'MeasuringUnit') {
       return deserialize<_ildps4zx.MeasuringUnit>(data['data']);

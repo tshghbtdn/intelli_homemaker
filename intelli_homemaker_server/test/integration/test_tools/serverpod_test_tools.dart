@@ -36,6 +36,12 @@ import 'package:intelli_homemaker_server/src/generated/meal_plan_entry.dart'
     as _iex3noqm;
 import 'package:intelli_homemaker_server/src/generated/meal_recipe.dart'
     as _ivpng59x;
+import 'package:intelli_homemaker_server/src/generated/meal_recipe_suggestion.dart'
+    as _i4b37i29;
+import 'package:intelli_homemaker_server/src/generated/meal_suggestion_range.dart'
+    as _i6kagzvg;
+import 'package:intelli_homemaker_server/src/generated/meal_suggestion_sort.dart'
+    as _iiz1bjye;
 import 'package:intelli_homemaker_server/src/generated/measuring_unit.dart'
     as _iimgs5v6;
 import 'package:serverpod/serverpod.dart' as _is;
@@ -188,6 +194,8 @@ class TestEndpoints {
 
   late final _MealRecipeEndpoint mealRecipe;
 
+  late final _MealSuggestionEndpoint mealSuggestion;
+
   late final _UserAdminEndpoint userAdmin;
 
   late final _CategoryAdminEndpoint categoryAdmin;
@@ -245,6 +253,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     mealRecipe = _MealRecipeEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    mealSuggestion = _MealSuggestionEndpoint(
       endpoints,
       serializationManager,
     );
@@ -2227,6 +2239,54 @@ class _MealRecipeEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<List<_ivpng59x.MealRecipe>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _MealSuggestionEndpoint {
+  _MealSuggestionEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_i4b37i29.MealRecipeSuggestion>> suggestForFamily(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue familyGroupId, {
+    _iiz1bjye.MealSuggestionSort? sort,
+    _i6kagzvg.MealSuggestionRange? range,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'mealSuggestion',
+            method: 'suggestForFamily',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'mealSuggestion',
+          methodName: 'suggestForFamily',
+          parameters: _ist.testObjectToJson({
+            'familyGroupId': familyGroupId,
+            'sort': sort,
+            'range': range,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i4b37i29.MealRecipeSuggestion>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

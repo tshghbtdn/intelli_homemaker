@@ -35,6 +35,12 @@ import 'package:intelli_homemaker_client/src/protocol/meal_plan_entry.dart'
     as _ilmf0lor;
 import 'package:intelli_homemaker_client/src/protocol/meal_recipe.dart'
     as _i4di53mu;
+import 'package:intelli_homemaker_client/src/protocol/meal_recipe_suggestion.dart'
+    as _i3c28jfb;
+import 'package:intelli_homemaker_client/src/protocol/meal_suggestion_range.dart'
+    as _iixgci2n;
+import 'package:intelli_homemaker_client/src/protocol/meal_suggestion_sort.dart'
+    as _i9t28r8u;
 import 'package:intelli_homemaker_client/src/protocol/measuring_unit.dart'
     as _iwlxyl1a;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
@@ -853,6 +859,30 @@ class EndpointMealRecipe extends _isc.EndpointRef {
   );
 }
 
+/// API gợi ý bữa ăn dựa trên thực phẩm trong tủ lạnh gia đình.
+/// {@category Endpoint}
+class EndpointMealSuggestion extends _isc.EndpointRef {
+  EndpointMealSuggestion(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'mealSuggestion';
+
+  /// Gợi ý danh sách công thức nấu ăn cho nhóm gia đình [familyGroupId].
+  _ida.Future<List<_i3c28jfb.MealRecipeSuggestion>> suggestForFamily(
+    _isc.UuidValue familyGroupId, {
+    _i9t28r8u.MealSuggestionSort? sort,
+    _iixgci2n.MealSuggestionRange? range,
+  }) => caller.callServerEndpoint<List<_i3c28jfb.MealRecipeSuggestion>>(
+    'mealSuggestion',
+    'suggestForFamily',
+    {
+      'familyGroupId': familyGroupId,
+      'sort': sort,
+      'range': range,
+    },
+  );
+}
+
 /// API quản trị tài khoản người dùng hệ thống.
 /// Chỉ người dùng [Scope.admin] mới gọi được.
 /// {@category Endpoint}
@@ -1330,6 +1360,7 @@ class Client extends _isc.ServerpodClientShared {
     image = EndpointImage(this);
     mealPlanEntry = EndpointMealPlanEntry(this);
     mealRecipe = EndpointMealRecipe(this);
+    mealSuggestion = EndpointMealSuggestion(this);
     userAdmin = EndpointUserAdmin(this);
     categoryAdmin = EndpointCategoryAdmin(this);
     category = EndpointCategory(this);
@@ -1358,6 +1389,8 @@ class Client extends _isc.ServerpodClientShared {
   late final EndpointMealPlanEntry mealPlanEntry;
 
   late final EndpointMealRecipe mealRecipe;
+
+  late final EndpointMealSuggestion mealSuggestion;
 
   late final EndpointUserAdmin userAdmin;
 
@@ -1388,6 +1421,7 @@ class Client extends _isc.ServerpodClientShared {
     'image': image,
     'mealPlanEntry': mealPlanEntry,
     'mealRecipe': mealRecipe,
+    'mealSuggestion': mealSuggestion,
     'userAdmin': userAdmin,
     'categoryAdmin': categoryAdmin,
     'category': category,

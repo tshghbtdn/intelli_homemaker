@@ -63,7 +63,6 @@ void main() {
       await taskService.create(
         session,
         FamilyTask(
-          scheduledNotifyInstanceId: UuidValue.fromString('00000000-0000-0000-0000-000000000000'),
           name: 'Mua thực phẩm',
           description: 'Mua thịt bò và rau cải',
           items: [],
@@ -96,7 +95,6 @@ void main() {
       final created = await taskService.create(
         session,
         FamilyTask(
-          scheduledNotifyInstanceId: UuidValue.fromString('00000000-0000-0000-0000-000000000000'),
           name: 'Rửa bát',
           items: [],
           familyGroupId: group.id!,
@@ -127,7 +125,6 @@ void main() {
       final created = await taskService.create(
         session,
         FamilyTask(
-          scheduledNotifyInstanceId: UuidValue.fromString('00000000-0000-0000-0000-000000000000'),
           name: 'Dọn nhà',
           description: 'Quét phòng khách',
           items: [],
@@ -166,7 +163,6 @@ void main() {
         final created = await taskService.create(
           session,
           FamilyTask(
-            scheduledNotifyInstanceId: UuidValue.fromString('00000000-0000-0000-0000-000000000000'),
             name: 'Nấu cơm',
             items: [],
             familyGroupId: group.id!,
@@ -198,7 +194,6 @@ void main() {
       final created = await taskService.create(
         session,
         FamilyTask(
-          scheduledNotifyInstanceId: UuidValue.fromString('00000000-0000-0000-0000-000000000000'),
           name: 'Gấp quần áo',
           items: [],
           familyGroupId: group.id!,
@@ -231,7 +226,6 @@ void main() {
       final task = await endpoints.familyTask.create(
         alice.session,
         FamilyTask(
-          scheduledNotifyInstanceId: UuidValue.fromString('00000000-0000-0000-0000-000000000000'),
           name: 'Đi chợ',
           description: 'Mua thịt và cá',
           items: [],
@@ -260,7 +254,6 @@ void main() {
         final task = await endpoints.familyTask.create(
           alice.session,
           FamilyTask(
-            scheduledNotifyInstanceId: UuidValue.fromString('00000000-0000-0000-0000-000000000000'),
             name: 'Nấu bữa tối',
             items: [],
             familyGroupId: group.id!,
@@ -297,7 +290,6 @@ void main() {
       await endpoints.familyTask.create(
         alice.session,
         FamilyTask(
-          scheduledNotifyInstanceId: UuidValue.fromString('00000000-0000-0000-0000-000000000000'),
           name: 'Việc không hạn chót',
           items: [],
           familyGroupId: group.id!,
@@ -337,7 +329,6 @@ void main() {
           endpoints.familyTask.create(
             alice.session,
             FamilyTask(
-              scheduledNotifyInstanceId: UuidValue.fromString('00000000-0000-0000-0000-000000000000'),
               name: 'Việc lạ',
               items: [],
               familyGroupId: group.id!,
@@ -362,7 +353,6 @@ void main() {
         endpoints.familyTask.create(
           bob.session,
           FamilyTask(
-            scheduledNotifyInstanceId: UuidValue.fromString('00000000-0000-0000-0000-000000000000'),
             name: 'Hack việc',
             items: [],
             familyGroupId: group.id!,
@@ -399,7 +389,6 @@ void main() {
         final personal = await endpoints.familyTask.create(
           alice.session,
           FamilyTask(
-            scheduledNotifyInstanceId: UuidValue.fromString('00000000-0000-0000-0000-000000000000'),
             name: 'Mua quà riêng',
             description: '[PERSONAL] ',
             items: [],
@@ -414,7 +403,6 @@ void main() {
         final shared = await endpoints.familyTask.create(
           alice.session,
           FamilyTask(
-            scheduledNotifyInstanceId: UuidValue.fromString('00000000-0000-0000-0000-000000000000'),
             name: 'Quét nhà',
             items: [],
             familyGroupId: group.id!,
