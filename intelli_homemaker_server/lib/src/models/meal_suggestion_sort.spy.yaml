@@ -1,0 +1,6 @@
+enum: MealSuggestionSort
+serialized: byName
+values:
+  - smart
+  - expiringFirst
+  - matchRatio

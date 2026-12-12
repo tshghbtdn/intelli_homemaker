@@ -64,6 +64,8 @@ mealRecipe:
   - saveBookmark:
   - removeBookmark:
   - list:
+mealSuggestion:
+  - suggestForFamily:
 userAdmin:
   - listUsers:
   - findByEmail:

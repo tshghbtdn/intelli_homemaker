@@ -1,0 +1,6 @@
+enum: MealSuggestionRange
+serialized: byName
+values:
+  - all
+  - personal
+  - publicOnly
