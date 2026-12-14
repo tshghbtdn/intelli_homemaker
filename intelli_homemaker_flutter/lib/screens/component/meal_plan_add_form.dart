@@ -76,7 +76,7 @@ class AddDishForm extends StatelessWidget {
           Expanded(
             child: ListView.separated(
               itemCount: sortedDishes.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final dish = sortedDishes[index];
                 final isAdded = currentPlannedDishIds.contains(dish.id);
