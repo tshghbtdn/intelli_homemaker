@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../settings/application/recipes_controller.dart';
 import '../../settings/domain/recipe.dart';
+import '../../settings/presentation/meal_suggestions_screen.dart';
 import '../../settings/presentation/recipe_detail_screen.dart';
 import '../../settings/presentation/widgets/recipe_card.dart';
 import '../../settings/presentation/widgets/recipe_form.dart';
@@ -86,6 +87,16 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
     );
   }
 
+  void _openSuggestions() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => MealSuggestionsScreen(
+          recipesController: widget.recipesController,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -128,16 +139,38 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
                     AppSpacing.md,
                     0,
                   ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.tonalIcon(
-                      onPressed: _openExplore,
-                      icon: const Icon(Icons.explore_outlined),
-                      label: const Text('Khám phá công thức'),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.tonalIcon(
+                          onPressed: _openExplore,
+                          icon: const Icon(Icons.explore_outlined),
+                          label: const Text(
+                            'Khám phá công thức',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(48),
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: FilledButton.tonalIcon(
+                          onPressed: _openSuggestions,
+                          icon: const Icon(Icons.auto_awesome_outlined),
+                          label: const Text(
+                            'Gợi ý từ tủ lạnh',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(48),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 Padding(
