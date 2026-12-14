@@ -1,6 +1,7 @@
 import 'package:intelli_homemaker_client/intelli_homemaker_client.dart';
 import '../../../client.dart' as app_client;
 import '../../../shared/utils/catalog_fetch_helper.dart';
+import '../domain/meal_suggestion.dart';
 import '../domain/recipe.dart';
 import '../domain/recipe_draft.dart';
 import '../domain/recipe_ingredient.dart';
@@ -383,6 +384,45 @@ class ServerpodMealRecipeRepository implements MealRecipeRepository {
   Future<bool> unbookmarkRecipe(String id) async {
     return _client.mealRecipe.removeBookmark(UuidValue.fromString(id));
   }
+
+  @override
+  Future<List<MealSuggestion>> suggestMeals(
+    String familyGroupId, {
+    MealSuggestionSortOption sort = MealSuggestionSortOption.smart,
+    MealSuggestionRangeOption range = MealSuggestionRangeOption.all,
+  }) async {
+    final results = await _client.mealSuggestion.suggestForFamily(
+      UuidValue.fromString(familyGroupId),
+      sort: _mapSort(sort),
+      range: _mapRange(range),
+    );
+    return results.map(_mapSuggestion).toList();
+  }
+
+  MealSuggestion _mapSuggestion(MealRecipeSuggestion s) => MealSuggestion(
+    recipe: _mapRecipe(s.mealRecipe),
+    score: s.score,
+    matchRatio: s.matchRatio,
+    expiryScore: s.expiryScore,
+    missingIngredientNames: s.missingFoodItems.map((f) => f.name).toList(),
+  );
+
+  MealSuggestionSort _mapSort(MealSuggestionSortOption sort) =>
+      switch (sort) {
+        MealSuggestionSortOption.smart => MealSuggestionSort.smart,
+        MealSuggestionSortOption.expiringFirst =>
+          MealSuggestionSort.expiringFirst,
+        MealSuggestionSortOption.matchRatio =>
+          MealSuggestionSort.matchRatio,
+      };
+
+  MealSuggestionRange _mapRange(MealSuggestionRangeOption range) =>
+      switch (range) {
+        MealSuggestionRangeOption.all => MealSuggestionRange.all,
+        MealSuggestionRangeOption.personal => MealSuggestionRange.personal,
+        MealSuggestionRangeOption.publicOnly =>
+          MealSuggestionRange.publicOnly,
+      };
 
   Recipe _mapRecipe(MealRecipe r) {
     final id = r.id?.uuid ?? '';
