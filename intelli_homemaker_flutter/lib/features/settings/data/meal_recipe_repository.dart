@@ -1,3 +1,4 @@
+import '../domain/meal_suggestion.dart';
 import '../domain/recipe.dart';
 import '../domain/recipe_draft.dart';
 
@@ -22,4 +23,12 @@ abstract interface class MealRecipeRepository {
   });
   Future<bool> bookmarkRecipe(String id);
   Future<bool> unbookmarkRecipe(String id);
+
+  /// Gợi ý công thức nấu ăn cho nhóm gia đình [familyGroupId], dựa trên thực
+  /// phẩm hiện có trong tủ lạnh của gia đình đó.
+  Future<List<MealSuggestion>> suggestMeals(
+    String familyGroupId, {
+    MealSuggestionSortOption sort = MealSuggestionSortOption.smart,
+    MealSuggestionRangeOption range = MealSuggestionRangeOption.all,
+  });
 }
