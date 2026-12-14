@@ -248,8 +248,9 @@ class _TaskFormState extends State<TaskForm> {
             ElevatedButton(
               onPressed: () {
                 if (_nameController.text.trim().isEmpty ||
-                    _selectedAssignee == null)
+                    _selectedAssignee == null) {
                   return;
+                }
                 widget.onSave(
                   _nameController.text.trim(),
                   _qtyController.text.trim(),
