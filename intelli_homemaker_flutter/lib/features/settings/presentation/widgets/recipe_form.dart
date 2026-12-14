@@ -83,6 +83,7 @@ class _RecipeFormState extends State<RecipeForm> {
   bool _isPublic = false;
   bool _isSubmitting = false;
   String? _errorMessage;
+  final ScrollController _scrollController = ScrollController();
 
   Uint8List? _imageBytes;
   bool _imageChanged = false;
@@ -208,6 +209,7 @@ class _RecipeFormState extends State<RecipeForm> {
     }
     _instructionsController.dispose();
     _prepTimeController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -478,6 +480,7 @@ class _RecipeFormState extends State<RecipeForm> {
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
+          controller: _scrollController,
           padding: EdgeInsets.only(
             bottom: MediaQuery.of(context).viewInsets.bottom,
           ),
