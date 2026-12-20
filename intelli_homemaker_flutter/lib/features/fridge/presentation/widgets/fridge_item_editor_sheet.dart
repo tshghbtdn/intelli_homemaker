@@ -26,22 +26,11 @@ class FridgeItemEditorSheet extends StatefulWidget {
 }
 
 class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
-  static const List<String> _fallbackUnits = [
-    'phần',
-    'kg',
-    'g',
-    'quả',
-    'hộp',
-    'chai',
-    'bó',
-    'lít',
-  ];
-
   late final bool _isEditing;
   late final FoodCatalogItem _catalogFood;
+  late final String _lockedUnitName;
+  FridgeItem? _existingInFridge;
   double? _quantity;
-  String? _unitName;
-  late final List<String> _unitOptions;
   DateTime? _expiryDate;
   late final TextEditingController _quantityController;
   late final TextEditingController _noteController;
@@ -83,31 +72,32 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
         ),
       );
       _quantity = item.quantity;
-      _unitName = item.unitName?.trim().isNotEmpty == true
-          ? item.unitName!.trim()
-          : _catalogFood.unitName;
+      // Ưu tiên đơn vị cố định trên catalog; fallback về đơn vị hiện có của item
+      final catalogUnit = _catalogFood.unitName?.trim() ?? '';
+      final itemUnit = item.unitName?.trim() ?? '';
+      _lockedUnitName = catalogUnit.isNotEmpty
+          ? catalogUnit
+          : (itemUnit.isNotEmpty ? itemUnit : 'phần');
       _expiryDate = item.expiryDate;
       _noteController = TextEditingController(text: item.note);
     } else {
       _catalogFood = widget.catalogItem!;
       _quantity = _catalogFood.tracksQuantity ? 1.0 : null;
-      _unitName = _catalogFood.unitName?.trim().isNotEmpty == true
-          ? _catalogFood.unitName!.trim()
-          : null;
+      final catalogUnit = _catalogFood.unitName?.trim() ?? '';
+      _lockedUnitName = catalogUnit.isNotEmpty ? catalogUnit : 'phần';
+
+      // Kiểm tra xem món này đã có sẵn trong tủ lạnh chưa để thông báo cộng dồn
+      for (final existing in widget.controller.items) {
+        if (existing.foodId == _catalogFood.id) {
+          _existingInFridge = existing;
+          break;
+        }
+      }
+
       _expiryDate = DateTime.now().add(const Duration(days: 3));
       _noteController = TextEditingController();
     }
 
-    final rawUnits = widget.controller.availableUnits
-        .map((u) => u.trim())
-        .where((u) => u.isNotEmpty)
-        .toList();
-    final units = <String>{
-      if (rawUnits.isNotEmpty) ...rawUnits else ..._fallbackUnits,
-      if (_unitName != null && _unitName!.isNotEmpty) _unitName!,
-    };
-    _unitOptions = units.toList();
-    _unitName ??= _unitOptions.isNotEmpty ? _unitOptions.first : null;
     _quantityController = TextEditingController(
       text: _quantity != null ? _formatQuantity(_quantity!) : '1',
     );
@@ -157,7 +147,7 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
         final current = widget.itemToEdit!;
         final updated = current.copyWith(
           quantity: _quantity,
-          unitName: _unitName ?? current.unitName,
+          unitName: _lockedUnitName,
           expiryDate: _expiryDate,
           note: _noteController.text.trim(),
         );
@@ -172,13 +162,13 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
           quantity: _quantity,
           expiryDate: _expiryDate,
           note: _noteController.text.trim(),
-          unitName: _unitName ?? _catalogFood.unitName,
+          unitName: _lockedUnitName,
         );
         final success = await widget.controller.addItem(draft);
         if (!success) {
           setState(() {
             _errorMessage =
-                'Thực phẩm này đã có trong tủ lạnh. Hãy cập nhật mục hiện có thay vì tạo bản sao.';
+                'Không thể lưu thực phẩm vào tủ lạnh. Vui lòng thử lại.';
           });
           return;
         }
@@ -206,6 +196,65 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
     final month = date.month.toString().padLeft(2, '0');
     final year = date.year.toString();
     return '$day/$month/$year';
+  }
+
+  /// Ô hiển thị đơn vị đo lường cố định với nền xám mờ, vô hiệu hóa hoàn toàn thao tác bấm/đổi.
+  Widget _buildLockedUnitBox() {
+    return AbsorbPointer(
+      absorbing: true,
+      child: Tooltip(
+        message: 'Đơn vị được cố định bởi quản trị viên',
+        child: Container(
+          height: 52,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: const Color(0xFFE5E7EB),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: const Color(0xFFD1D5DB),
+              width: 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Đơn vị',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF6B7280),
+                        height: 1.1,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _lockedUnitName,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF4B5563),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Icon(
+                Icons.lock_outline_rounded,
+                size: 16,
+                color: Color(0xFF6B7280),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -259,7 +308,7 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
                           ),
                         ),
                         Text(
-                          '${_catalogFood.categoryName}${_unitName != null ? ' · $_unitName' : ''}',
+                          '${_catalogFood.categoryName} · $_lockedUnitName',
                           style: const TextStyle(
                             fontSize: 13,
                             color: AppColors.textSecondary,
@@ -277,6 +326,42 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
               const SizedBox(height: 16),
               const Divider(color: AppColors.outline),
               const SizedBox(height: 14),
+
+              // Banner thông báo cộng dồn nếu món đã có trong tủ lạnh
+              if (!_isEditing && _existingInFridge != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryContainer,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.primary.withAlpha(80),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.add_circle_outline_rounded,
+                        color: AppColors.primary,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Trong tủ đang có ${_formatQuantity(_existingInFridge!.quantity ?? 0)} $_lockedUnitName. '
+                          'Số lượng bạn nhập sẽ được cộng dồn vào tủ lạnh.',
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.onPrimaryContainer,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+              ],
 
               if (_errorMessage != null) ...[
                 Container(
@@ -310,11 +395,13 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
                 const SizedBox(height: 14),
               ],
 
-              // Quantity & Unit Field (only if tracksQuantity is true)
+              // Quantity & Locked Unit Field
               if (_catalogFood.tracksQuantity) ...[
-                const Text(
-                  'Số lượng & Đơn vị',
-                  style: TextStyle(
+                Text(
+                  !_isEditing && _existingInFridge != null
+                      ? 'Số lượng thêm & Đơn vị'
+                      : 'Số lượng & Đơn vị',
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
@@ -341,7 +428,7 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
                     ),
                     const SizedBox(width: 8),
                     SizedBox(
-                      width: 72,
+                      width: 76,
                       child: TextField(
                         controller: _quantityController,
                         textAlign: TextAlign.center,
@@ -360,7 +447,7 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
                           isDense: true,
                           contentPadding: EdgeInsets.symmetric(
                             horizontal: 8,
-                            vertical: 10,
+                            vertical: 12,
                           ),
                         ),
                         onChanged: (val) {
@@ -382,38 +469,10 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
                       },
                       icon: const Icon(Icons.add_rounded),
                     ),
-                    if (_unitOptions.isNotEmpty) ...[
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: DropdownButtonFormField<String>(
-                          initialValue: _unitName,
-                          isExpanded: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Đơn vị',
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
-                            ),
-                          ),
-                          items: _unitOptions
-                              .map(
-                                (u) => DropdownMenuItem<String>(
-                                  value: u,
-                                  child: Text(
-                                    u,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              )
-                              .toList(),
-                          onChanged: (val) {
-                            setState(() {
-                              _unitName = val;
-                            });
-                          },
-                        ),
-                      ),
-                    ],
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _buildLockedUnitBox(),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 18),
@@ -515,7 +574,11 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
                         ),
                       )
                     : Text(
-                        _isEditing ? 'Lưu thay đổi' : 'Lưu vào tủ lạnh',
+                        _isEditing
+                            ? 'Lưu thay đổi'
+                            : (_existingInFridge != null
+                                  ? 'Cộng thêm vào tủ lạnh'
+                                  : 'Lưu vào tủ lạnh'),
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
               ),

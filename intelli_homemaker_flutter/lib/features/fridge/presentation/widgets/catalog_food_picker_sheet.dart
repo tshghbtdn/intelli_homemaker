@@ -206,15 +206,7 @@ class _CatalogFoodPickerSheetState extends State<CatalogFoodPickerSheet> {
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(16),
                                 onTap: () {
-                                  if (alreadyInFridge) {
-                                    final existing = widget.controller.items
-                                        .firstWhere((i) => i.foodId == food.id);
-                                    widget.onSelectExistingItemForEdit?.call(
-                                      existing,
-                                    );
-                                  } else {
-                                    widget.onSelectFood(food);
-                                  }
+                                  widget.onSelectFood(food);
                                 },
                                 child: Padding(
                                   padding: const EdgeInsets.all(12),
@@ -264,7 +256,7 @@ class _CatalogFoodPickerSheetState extends State<CatalogFoodPickerSheet> {
                                             ),
                                           ),
                                           child: const Text(
-                                            'Đã có trong tủ lạnh',
+                                            'Đã có · Cộng thêm',
                                             style: TextStyle(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w600,

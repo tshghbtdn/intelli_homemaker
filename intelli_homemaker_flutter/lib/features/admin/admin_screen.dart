@@ -496,6 +496,7 @@ class _AdminScreenState extends State<AdminScreen> {
               .where((n) => n.isNotEmpty)
               .toList()
         : fallbackUnitNames;
+
     var selectedUnitKey = '';
     if (isFood && item != null) {
       final rawUnit = item.unitName?.trim() ?? '';
@@ -505,13 +506,17 @@ class _AdminScreenState extends State<AdminScreen> {
         selectedUnitKey = item.extra.trim();
       }
     }
+
+    // Nếu thêm mới (hoặc món cũ chưa có đơn vị), mặc định chọn đơn vị đầu tiên (hoặc rỗng để bắt buộc chọn)
+    final allUnitChoices = <String>{
+      ...availableUnits,
+      if (selectedUnitKey.isNotEmpty) selectedUnitKey,
+    }.toList();
+
     final unitOptions = <({String key, String label})>[
-      const (key: '', label: 'Chưa chọn đơn vị'),
-      for (final u in <String>{
-        ...availableUnits,
-        if (selectedUnitKey.isNotEmpty) selectedUnitKey,
-      })
-        (key: u, label: u),
+      if (selectedUnitKey.isEmpty)
+        const (key: '', label: '-- Chọn đơn vị cố định --'),
+      for (final u in allUnitChoices) (key: u, label: u),
     ];
 
     final hasImage = isCategory || isFood;
@@ -572,16 +577,27 @@ class _AdminScreenState extends State<AdminScreen> {
                           isExpanded: true,
                           initialValue: selectedUnitKey,
                           decoration: const InputDecoration(
-                            labelText: 'Đơn vị',
+                            labelText: 'Đơn vị cố định *',
+                            helperText:
+                                'Người dùng sẽ bắt buộc nhập theo đơn vị này',
                           ),
                           items: unitOptions
                               .map(
                                 (o) => DropdownMenuItem<String>(
                                   value: o.key,
-                                  child: Text(o.label),
+                                  child: Text(
+                                    o.label,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                               )
                               .toList(),
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Vui lòng chọn đơn vị đo lường cố định';
+                            }
+                            return null;
+                          },
                           onChanged: (value) {
                             setDialogState(() {
                               selectedUnitKey = value ?? '';

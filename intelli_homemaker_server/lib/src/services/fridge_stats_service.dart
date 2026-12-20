@@ -1,4 +1,5 @@
 import 'package:intelli_homemaker_server/src/generated/protocol.dart';
+import 'package:intelli_homemaker_server/src/services/fridge_item_service.dart';
 import 'package:intelli_homemaker_server/src/services/service_exceptions.dart';
 import 'package:serverpod/serverpod.dart';
 
@@ -21,6 +22,9 @@ class FridgeStatsService {
     final unitMap = <UuidValue, MeasuringUnit>{
       for (final u in allUnits)
         if (u.id != null) u.id!: u,
+    };
+    final unitByName = <String, MeasuringUnit>{
+      for (final u in allUnits) u.name.trim().toLowerCase(): u,
     };
 
     final currentFridgeItems = await FridgeItem.db.find(
@@ -75,6 +79,19 @@ class FridgeStatsService {
       }
     }
 
+    // Ưu tiên đơn vị cố định do Admin gán trên FoodItem làm đơn vị chuẩn duy nhất
+    for (final entry in foodMap.entries) {
+      final lockedUnitName = FridgeItemService.extractUnitName(
+        entry.value.description,
+      );
+      if (lockedUnitName != null) {
+        final matchedUnit = unitByName[lockedUnitName.toLowerCase()];
+        if (matchedUnit != null) {
+          preferredUnitByFood[entry.key] = matchedUnit;
+        }
+      }
+    }
+
     final results = <FridgeFoodMonthlyStat>[];
 
     for (final entry in txInMonthByFood.entries) {
@@ -84,7 +101,8 @@ class FridgeStatsService {
       if (food == null) continue;
 
       final targetUnit = preferredUnitByFood[foodId];
-      final targetUnitName = targetUnit?.name ?? 'phần';
+      final lockedName = FridgeItemService.extractUnitName(food.description);
+      final targetUnitName = lockedName ?? targetUnit?.name ?? 'phần';
 
       double currentStock = 0;
       for (final fi in currentStockItemsByFood[foodId] ?? const <FridgeItem>[]) {
@@ -112,6 +130,11 @@ class FridgeStatsService {
       final statEntries = <FridgeStatEntry>[];
 
       for (final tx in monthTxs) {
+        // Bỏ qua các giao dịch lịch sử không cùng hệ đơn vị để tránh cộng sai đơn vị
+        if (!_isCompatibleUnit(tx.measuringUnit, targetUnit, unitMap)) {
+          continue;
+        }
+
         final convertedDelta = _convertQuantity(
           tx.quantityChange,
           tx.measuringUnit,
@@ -128,11 +151,13 @@ class FridgeStatsService {
         statEntries.add(
           FridgeStatEntry(
             timestamp: tx.createdAt ?? startOfMonth,
-            quantityChange: _round2(tx.quantityChange),
-            unitName: tx.measuringUnit?.name ?? targetUnitName,
+            quantityChange: _round2(convertedDelta),
+            unitName: targetUnitName,
           ),
         );
       }
+
+      if (statEntries.isEmpty) continue;
 
       final rawClosing = currentStock - netAfterMonth;
       final closingQuantity = rawClosing < 0 ? 0.0 : _round2(rawClosing);
@@ -158,6 +183,18 @@ class FridgeStatsService {
     return results;
   }
 
+  bool _isCompatibleUnit(
+    MeasuringUnit? from,
+    MeasuringUnit? to,
+    Map<UuidValue, MeasuringUnit> unitMap,
+  ) {
+    if (from == null || to == null) return true;
+    if (from.id == to.id) return true;
+    final fromRoot = _resolveRoot(from, unitMap);
+    final toRoot = _resolveRoot(to, unitMap);
+    return fromRoot.rootId == toRoot.rootId && toRoot.factorToRoot != 0;
+  }
+
   double _convertQuantity(
     double qty,
     MeasuringUnit? from,
@@ -168,8 +205,9 @@ class FridgeStatsService {
 
     final fromRoot = _resolveRoot(from, unitMap);
     final toRoot = _resolveRoot(to, unitMap);
+    // Không cùng hệ quy đổi (ví dụ bó vs g) -> không được cộng gộp
     if (fromRoot.rootId != toRoot.rootId || toRoot.factorToRoot == 0) {
-      return qty;
+      return 0.0;
     }
     return qty * fromRoot.factorToRoot / toRoot.factorToRoot;
   }

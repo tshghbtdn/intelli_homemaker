@@ -237,7 +237,11 @@ class AdminStore extends ChangeNotifier {
           }
           await _loadUsers();
         case AdminSection.foods:
-          // 1) Tạo thực phẩm (kèm thẻ đơn vị nếu có), 2) gán danh mục, 3) đẩy ảnh.
+          final cleanUnit = item.unitName?.trim() ?? '';
+          if (cleanUnit.isEmpty) {
+            throw Exception('Vui lòng chọn đơn vị cố định cho thực phẩm.');
+          }
+          // 1) Tạo thực phẩm (kèm thẻ đơn vị cố định), 2) gán danh mục, 3) đẩy ảnh.
           final matchedCat = _resolveCategory(
             categoryId: item.categoryId,
             categoryName: item.detail,
@@ -249,7 +253,7 @@ class AdminStore extends ChangeNotifier {
             matchedCategory: matchedCat,
           );
           final encodedDesc = encodeFoodDescription(
-            unitName: item.unitName,
+            unitName: cleanUnit,
             description: resolvedDesc,
           );
           final created = await client.foodItemAdmin.create(
@@ -322,6 +326,14 @@ class AdminStore extends ChangeNotifier {
           await client.userAdmin.setAdminRole(id, _wantsAdmin(extra));
           await _loadUsers();
         case AdminSection.foods:
+          final effectiveUnit = (updateUnit
+                  ? unitName
+                  : (unitName ?? item.unitName))
+              ?.trim() ??
+              '';
+          if (effectiveUnit.isEmpty) {
+            throw Exception('Vui lòng chọn đơn vị cố định cho thực phẩm.');
+          }
           final matchedCat = _resolveCategory(
             categoryId: categoryId,
             categoryName: detail,
@@ -332,9 +344,6 @@ class AdminStore extends ChangeNotifier {
             extra: extra,
             matchedCategory: matchedCat,
           );
-          final effectiveUnit = updateUnit
-              ? unitName
-              : (unitName ?? item.unitName);
           final encodedDesc = encodeFoodDescription(
             unitName: effectiveUnit,
             description: resolvedDesc,
@@ -353,7 +362,6 @@ class AdminStore extends ChangeNotifier {
           }
           try {
             if (removeImage) await client.image.deleteFoodItemImage(id);
-            // Chọn ảnh mới khi sửa = thêm version mới (server giữ 5 bản).
             await _uploadImage(
               imageBytes,
               id: id,
