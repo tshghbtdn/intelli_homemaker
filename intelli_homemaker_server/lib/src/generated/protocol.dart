@@ -365,8 +365,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         _isp.ColumnDefinition(
           name: 'scheduledNotifyInstanceId',
           columnType: _isp.ColumnType.uuid,
-          isNullable: false,
-          dartType: 'UuidValue',
+          isNullable: true,
+          dartType: 'UuidValue?',
         ),
         _isp.ColumnDefinition(
           name: 'name',
@@ -429,7 +429,7 @@ class Protocol extends _is.DatabaseSerializationManager {
           referenceTableSchema: 'public',
           referenceColumns: ['id'],
           onUpdate: _isp.ForeignKeyAction.noAction,
-          onDelete: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.setNull,
           matchType: null,
         ),
         _isp.ForeignKeyDefinition(

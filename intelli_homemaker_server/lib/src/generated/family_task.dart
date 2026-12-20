@@ -23,7 +23,7 @@ abstract class FamilyTask
     implements _is.TableRow<_is.UuidValue?>, _is.ProtocolSerialization {
   FamilyTask._({
     this.id,
-    required this.scheduledNotifyInstanceId,
+    this.scheduledNotifyInstanceId,
     this.scheduledNotifyInstance,
     this.name,
     this.description,
@@ -41,7 +41,7 @@ abstract class FamilyTask
 
   factory FamilyTask({
     _is.UuidValue? id,
-    required _is.UuidValue scheduledNotifyInstanceId,
+    _is.UuidValue? scheduledNotifyInstanceId,
     _i17kiril.ScheduledNotifyInstance? scheduledNotifyInstance,
     String? name,
     String? description,
@@ -62,9 +62,12 @@ abstract class FamilyTask
       id: jsonSerialization['id'] == null
           ? null
           : _is.UuidValueJsonExtension.fromJson(jsonSerialization['id']),
-      scheduledNotifyInstanceId: _is.UuidValueJsonExtension.fromJson(
-        jsonSerialization['scheduledNotifyInstanceId'],
-      ),
+      scheduledNotifyInstanceId:
+          jsonSerialization['scheduledNotifyInstanceId'] == null
+          ? null
+          : _is.UuidValueJsonExtension.fromJson(
+              jsonSerialization['scheduledNotifyInstanceId'],
+            ),
       scheduledNotifyInstance:
           jsonSerialization['scheduledNotifyInstance'] == null
           ? null
@@ -113,7 +116,7 @@ abstract class FamilyTask
   @override
   _is.UuidValue? id;
 
-  _is.UuidValue scheduledNotifyInstanceId;
+  _is.UuidValue? scheduledNotifyInstanceId;
 
   _i17kiril.ScheduledNotifyInstance? scheduledNotifyInstance;
 
@@ -169,7 +172,8 @@ abstract class FamilyTask
     return {
       '__className__': 'FamilyTask',
       if (id != null) 'id': id?.toJson(),
-      'scheduledNotifyInstanceId': scheduledNotifyInstanceId.toJson(),
+      if (scheduledNotifyInstanceId != null)
+        'scheduledNotifyInstanceId': scheduledNotifyInstanceId?.toJson(),
       if (scheduledNotifyInstance != null)
         'scheduledNotifyInstance': scheduledNotifyInstance?.toJson(),
       if (name != null) 'name': name,
@@ -192,7 +196,8 @@ abstract class FamilyTask
     return {
       '__className__': 'FamilyTask',
       if (id != null) 'id': id?.toJson(),
-      'scheduledNotifyInstanceId': scheduledNotifyInstanceId.toJson(),
+      if (scheduledNotifyInstanceId != null)
+        'scheduledNotifyInstanceId': scheduledNotifyInstanceId?.toJson(),
       if (scheduledNotifyInstance != null)
         'scheduledNotifyInstance': scheduledNotifyInstance?.toJsonForProtocol(),
       if (name != null) 'name': name,
@@ -253,7 +258,7 @@ class _Undefined {}
 class _FamilyTaskImpl extends FamilyTask {
   _FamilyTaskImpl({
     _is.UuidValue? id,
-    required _is.UuidValue scheduledNotifyInstanceId,
+    _is.UuidValue? scheduledNotifyInstanceId,
     _i17kiril.ScheduledNotifyInstance? scheduledNotifyInstance,
     String? name,
     String? description,
@@ -291,7 +296,7 @@ class _FamilyTaskImpl extends FamilyTask {
   @override
   FamilyTask copyWith({
     Object? id = _Undefined,
-    _is.UuidValue? scheduledNotifyInstanceId,
+    Object? scheduledNotifyInstanceId = _Undefined,
     Object? scheduledNotifyInstance = _Undefined,
     Object? name = _Undefined,
     Object? description = _Undefined,
@@ -308,8 +313,9 @@ class _FamilyTaskImpl extends FamilyTask {
   }) {
     return FamilyTask(
       id: id is _is.UuidValue? ? id : this.id,
-      scheduledNotifyInstanceId:
-          scheduledNotifyInstanceId ?? this.scheduledNotifyInstanceId,
+      scheduledNotifyInstanceId: scheduledNotifyInstanceId is _is.UuidValue?
+          ? scheduledNotifyInstanceId
+          : this.scheduledNotifyInstanceId,
       scheduledNotifyInstance:
           scheduledNotifyInstance is _i17kiril.ScheduledNotifyInstance?
           ? scheduledNotifyInstance
@@ -342,7 +348,7 @@ class FamilyTaskUpdateTable extends _is.UpdateTable<FamilyTaskTable> {
   FamilyTaskUpdateTable(super.table);
 
   _is.ColumnValue<_is.UuidValue, _is.UuidValue> scheduledNotifyInstanceId(
-    _is.UuidValue value,
+    _is.UuidValue? value,
   ) => _is.ColumnValue(
     table.scheduledNotifyInstanceId,
     value,
@@ -612,6 +618,8 @@ class FamilyTaskRepository {
   const FamilyTaskRepository._();
 
   final attachRow = const FamilyTaskAttachRowRepository._();
+
+  final detachRow = const FamilyTaskDetachRowRepository._();
 
   /// Returns a list of [FamilyTask]s matching the given query parameters.
   ///
@@ -1104,6 +1112,32 @@ class FamilyTaskAttachRowRepository {
     await session.db.updateRow<FamilyTask>(
       $familyTask,
       columns: [FamilyTask.t.createById],
+      transaction: transaction,
+    );
+  }
+}
+
+class FamilyTaskDetachRowRepository {
+  const FamilyTaskDetachRowRepository._();
+
+  /// Detaches the relation between this [FamilyTask] and the [ScheduledNotifyInstance] set in `scheduledNotifyInstance`
+  /// by setting the [FamilyTask]'s foreign key `scheduledNotifyInstanceId` to `null`.
+  ///
+  /// This removes the association between the two models without deleting
+  /// the related record.
+  Future<void> scheduledNotifyInstance(
+    _is.DatabaseSession session,
+    FamilyTask familyTask, {
+    _is.Transaction? transaction,
+  }) async {
+    if (familyTask.id == null) {
+      throw ArgumentError.notNull('familyTask.id');
+    }
+
+    var $familyTask = familyTask.copyWith(scheduledNotifyInstanceId: null);
+    await session.db.updateRow<FamilyTask>(
+      $familyTask,
+      columns: [FamilyTask.t.scheduledNotifyInstanceId],
       transaction: transaction,
     );
   }

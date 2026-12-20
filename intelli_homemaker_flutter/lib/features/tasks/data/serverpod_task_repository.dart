@@ -121,7 +121,6 @@ class ServerpodTaskRepository implements TaskRepository {
       assignedToId: resolvedAssigneeId,
       createById: resolvedAssigneeId,
       dueDate: normalized.dueDate,
-      scheduledNotifyInstanceId: protocol.Uuid().v4obj(),
     );
 
     final created = await _client.familyTask.create(task);
