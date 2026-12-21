@@ -83,6 +83,7 @@ class _RecipeFormState extends State<RecipeForm> {
   bool _isPublic = false;
   bool _isSubmitting = false;
   String? _errorMessage;
+  final ScrollController _scrollController = ScrollController();
 
   Uint8List? _imageBytes;
   bool _imageChanged = false;
@@ -208,6 +209,7 @@ class _RecipeFormState extends State<RecipeForm> {
     }
     _instructionsController.dispose();
     _prepTimeController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -369,10 +371,22 @@ class _RecipeFormState extends State<RecipeForm> {
     });
   }
 
+  void _showError(String message) {
+    setState(() => _errorMessage = message);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scrollController.hasClients) return;
+      _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
   Future<void> _submit() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      setState(() => _errorMessage = 'Vui lòng nhập tên công thức');
+      _showError('Vui lòng nhập tên công thức');
       return;
     }
 
@@ -383,20 +397,14 @@ class _RecipeFormState extends State<RecipeForm> {
       final ingName = row.nameController.text.trim();
       if (ingName.isEmpty) {
         if (widget.requireCatalogSelection) {
-          setState(
-            () =>
-                _errorMessage = 'Vui lòng chọn thực phẩm cho từng nguyên liệu',
-          );
+          _showError('Vui lòng chọn thực phẩm cho từng nguyên liệu');
           return;
         }
         continue;
       }
       final qty = RecipeIngredient.parseQuantity(row.quantityController.text);
       if (qty == null) {
-        setState(
-          () => _errorMessage =
-              'Số lượng của "$ingName" phải lớn hơn 0 (vd: 2 hoặc 1,5)',
-        );
+        _showError('Số lượng của "$ingName" phải lớn hơn 0 (vd: 2 hoặc 1,5)');
         return;
       }
       structuredIngredients.add(
@@ -413,9 +421,7 @@ class _RecipeFormState extends State<RecipeForm> {
     }
 
     if (widget.requireCatalogSelection && structuredIngredients.isEmpty) {
-      setState(
-        () => _errorMessage = 'Vui lòng thêm ít nhất một nguyên liệu',
-      );
+      _showError('Vui lòng thêm ít nhất một nguyên liệu');
       return;
     }
 
@@ -452,9 +458,7 @@ class _RecipeFormState extends State<RecipeForm> {
       await widget.onSave(draft);
     } catch (e) {
       if (mounted) {
-        setState(() {
-          _errorMessage = 'Không thể lưu công thức: $e';
-        });
+        _showError('Không thể lưu công thức: $e');
       }
     } finally {
       if (mounted) {
@@ -478,6 +482,7 @@ class _RecipeFormState extends State<RecipeForm> {
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
+          controller: _scrollController,
           padding: EdgeInsets.only(
             bottom: MediaQuery.of(context).viewInsets.bottom,
           ),

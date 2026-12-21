@@ -22,3 +22,6 @@ config/firebase_service_account_key.json
 
 # SQLite databases created by the ephemeral test database
 **/sp_*.db*
+
+# DB dumps from scripts/backup_db.ps1 (chua du lieu that, khong len git)
+backups/

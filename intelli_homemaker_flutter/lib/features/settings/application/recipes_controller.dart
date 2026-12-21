@@ -7,6 +7,7 @@ import '../../fridge/data/food_catalog_repository.dart';
 import '../../fridge/domain/food_catalog_item.dart';
 import '../data/meal_recipe_repository.dart';
 import '../data/settings_repository.dart';
+import '../domain/meal_suggestion.dart';
 import '../domain/recipe.dart';
 import '../domain/recipe_draft.dart';
 
@@ -29,8 +30,12 @@ class RecipesController extends ChangeNotifier {
     this.activeFamilyIdProvider,
     Future<void> Function(String recipeId, Uint8List bytes)? uploadRecipeImage,
     Future<void> Function(String recipeId)? deleteRecipeImage,
-  }) : _uploadRecipeImage = uploadRecipeImage,
-       _deleteRecipeImage = deleteRecipeImage;
+  }) // Không dùng initializing formal (this._uploadRecipeImage) ở đây vì tên
+  // tham số công khai (uploadRecipeImage/deleteRecipeImage) cố ý khác tên
+  // field riêng tư bên dưới; test/meal_recipe_test.dart đang gọi bằng tên
+  // tham số công khai này.
+  : _uploadRecipeImage = uploadRecipeImage, // ignore: prefer_initializing_formals
+       _deleteRecipeImage = deleteRecipeImage; // ignore: prefer_initializing_formals
 
   final SettingsRepository repository;
   final MealRecipeRepository? mealRecipeRepository;
@@ -47,6 +52,10 @@ class RecipesController extends ChangeNotifier {
   RecipeScope _currentScope = RecipeScope.mine;
   String? _familyId;
 
+  bool _isLoadingSuggestions = false;
+  String? _suggestionsError;
+  List<MealSuggestion> _suggestions = [];
+
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   List<Recipe> get recipes => List.unmodifiable(_recipes);
@@ -54,6 +63,10 @@ class RecipesController extends ChangeNotifier {
   bool get isUsingServerpod => mealRecipeRepository != null;
   RecipeScope get currentScope => _currentScope;
   String? get activeFamilyId => _familyId ?? activeFamilyIdProvider?.call();
+
+  bool get isLoadingSuggestions => _isLoadingSuggestions;
+  String? get suggestionsError => _suggestionsError;
+  List<MealSuggestion> get suggestions => List.unmodifiable(_suggestions);
 
   void setFamilyId(String? familyId) {
     _familyId = familyId;
@@ -110,6 +123,51 @@ class RecipesController extends ChangeNotifier {
   }
 
   Future<void> retry() => load();
+
+  /// Tải danh sách gợi ý món ăn dựa trên thực phẩm trong tủ lạnh của nhóm
+  /// gia đình [familyId] (mặc định dùng nhóm gia đình đang hoạt động).
+  Future<void> loadSuggestions({
+    String? familyId,
+    MealSuggestionSortOption sort = MealSuggestionSortOption.smart,
+    MealSuggestionRangeOption range = MealSuggestionRangeOption.all,
+  }) async {
+    final effectiveFamilyId =
+        familyId ?? _familyId ?? activeFamilyIdProvider?.call();
+
+    if (mealRecipeRepository == null) {
+      _suggestions = [];
+      _suggestionsError = null;
+      notifyListeners();
+      return;
+    }
+    if (effectiveFamilyId == null || effectiveFamilyId.isEmpty) {
+      _suggestions = [];
+      _suggestionsError = 'Bạn cần tham gia một nhóm gia đình để xem gợi ý.';
+      notifyListeners();
+      return;
+    }
+
+    _isLoadingSuggestions = true;
+    _suggestionsError = null;
+    notifyListeners();
+
+    try {
+      _suggestions = await mealRecipeRepository!.suggestMeals(
+        effectiveFamilyId,
+        sort: sort,
+        range: range,
+      );
+      _suggestionsError = null;
+    } catch (e) {
+      _suggestionsError = 'Không thể tải gợi ý món ăn: $e';
+      _suggestions = [];
+    } finally {
+      _isLoadingSuggestions = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> retrySuggestions() => loadSuggestions();
 
   static const List<String> _fallbackUnits = [
     'phần',

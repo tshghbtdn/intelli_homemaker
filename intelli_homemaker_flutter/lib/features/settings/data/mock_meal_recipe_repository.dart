@@ -1,3 +1,4 @@
+import '../domain/meal_suggestion.dart';
 import '../domain/recipe.dart';
 import '../domain/recipe_draft.dart';
 import 'meal_recipe_repository.dart';
@@ -118,4 +119,33 @@ class MockMealRecipeRepository implements MealRecipeRepository {
 
   @override
   Future<bool> unbookmarkRecipe(String id) async => true;
+
+  @override
+  Future<List<MealSuggestion>> suggestMeals(
+    String familyGroupId, {
+    MealSuggestionSortOption sort = MealSuggestionSortOption.smart,
+    MealSuggestionRangeOption range = MealSuggestionRangeOption.all,
+  }) async {
+    // Chế độ demo: không có dữ liệu tủ lạnh thật, nên giả lập điểm khớp giảm
+    // dần theo thứ tự công thức để màn hình gợi ý vẫn có gì đó để hiển thị.
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    final recipes = await listRecipes();
+    final total = recipes.length;
+    if (total == 0) return const [];
+
+    final suggestions = <MealSuggestion>[
+      for (var i = 0; i < total; i++)
+        MealSuggestion(
+          recipe: recipes[i],
+          score: 1 - (i / total),
+          matchRatio: 1 - (i / total) * 0.6,
+          expiryScore: i == 0 ? 1 : 0,
+          missingIngredientNames: recipes[i].ingredients.isNotEmpty
+              ? [recipes[i].ingredients.last]
+              : const [],
+        ),
+    ];
+    suggestions.sort((a, b) => b.score.compareTo(a.score));
+    return suggestions;
+  }
 }

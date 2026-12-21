@@ -54,11 +54,58 @@ class FridgeItemEndpoint extends Endpoint {
 
   /// Thêm thực phẩm vào tủ lạnh.
   ///
-  /// Nếu thực phẩm có hạn sử dụng (`expiry`), hệ thống sẽ tự động lên lịch thông báo
-  /// nhắc hết hạn cho tất cả thành viên hiện tại trong nhóm gia đình.
+  /// - Ép buộc sử dụng đơn vị cố định đã cấu hình cho thực phẩm.
+  /// - Nếu thực phẩm đã có sẵn trong tủ lạnh của nhóm gia đình, hệ thống sẽ
+  ///   cộng dồn số lượng thay vì tạo bản ghi trùng hoặc ghi đè mất dữ liệu cũ.
   Future<FridgeItem> create(Session session, FridgeItem item) async {
     final currentUser = await _requireCurrentAppUser(session);
     await _requireMembership(session, item.familyId, currentUser.id!);
+
+    if (item.quantity == null || item.quantity! <= 0) {
+      throw const ValidationException('Số lượng phải lớn hơn 0.');
+    }
+
+    final existing = await _fridgeItems.findByFamilyAndFood(
+      session,
+      item.familyId,
+      item.foodItemId,
+    );
+
+    if (existing != null && existing.id != null) {
+      final addQty = item.quantity!;
+      final mergedQty = ((existing.quantity ?? 0) + addQty);
+      // Ưu tiên hạn sử dụng gần hơn nếu cả 2 đều có expiry, hoặc lấy expiry mới nếu cũ chưa có
+      final mergedExpiry = _mergeExpiry(existing.expiry, item.expiry);
+
+      final updated = await _fridgeItems.update(
+        session,
+        existing.copyWith(
+          quantity: mergedQty,
+          expiry: mergedExpiry,
+        ),
+      );
+
+      await _logTransaction(
+        session,
+        familyId: updated.familyId,
+        foodItemId: updated.foodItemId,
+        measuringUnitId: updated.measuringUnitId,
+        quantityChange: addQty,
+      );
+
+      if (existing.expiry != updated.expiry) {
+        await _syncExpiryNotifications(
+          session,
+          familyId: updated.familyId,
+          itemId: updated.id!,
+          foodItemId: updated.foodItemId,
+          oldExpiry: existing.expiry,
+          newExpiry: updated.expiry,
+        );
+      }
+
+      return (await _fridgeItems.getById(session, updated.id!)) ?? updated;
+    }
 
     final created = await _fridgeItems.create(session, item);
 
@@ -70,35 +117,63 @@ class FridgeItemEndpoint extends Endpoint {
       quantityChange: created.quantity ?? 0,
     );
 
-    if (created.expiry != null) {
-      final food = await FoodItem.db.findById(session, created.foodItemId);
-      final foodName = food?.name ?? 'Thực phẩm';
-
-      final members = await _familyGroups.listMembers(
+    if (created.expiry != null && created.id != null) {
+      await _syncExpiryNotifications(
         session,
-        created.familyId,
+        familyId: created.familyId,
+        itemId: created.id!,
+        foodItemId: created.foodItemId,
+        oldExpiry: null,
+        newExpiry: created.expiry,
       );
-
-      final now = DateTime.now();
-      final remindAt = created.expiry!.subtract(const Duration(days: 3));
-      final scheduledAt = remindAt.isBefore(now) ? now : remindAt;
-
-      final notifications = [
-        for (final member in members)
-          ScheduledNotifyInstance(
-            id: _reminderId(created.id!, member.appUserId),
-            description: 'Thực phẩm sắp hết hạn: $foodName',
-            targetId: member.appUserId,
-            scheduledAt: scheduledAt,
-          ),
-      ];
-
-      if (notifications.isNotEmpty) {
-        await _notifications.createBatch(session, notifications);
-      }
     }
 
-    return created;
+    return (created.id != null
+            ? await _fridgeItems.getById(session, created.id!)
+            : null) ??
+        created;
+  }
+
+  DateTime? _mergeExpiry(DateTime? oldExpiry, DateTime? newExpiry) {
+    if (oldExpiry == null) return newExpiry;
+    if (newExpiry == null) return oldExpiry;
+    return newExpiry.isBefore(oldExpiry) ? newExpiry : oldExpiry;
+  }
+
+  Future<void> _syncExpiryNotifications(
+    Session session, {
+    required UuidValue familyId,
+    required UuidValue itemId,
+    required UuidValue foodItemId,
+    required DateTime? oldExpiry,
+    required DateTime? newExpiry,
+  }) async {
+    if (oldExpiry != null) {
+      await _deleteNotificationsForItem(session, familyId, itemId);
+    }
+    if (newExpiry == null) return;
+
+    final food = await FoodItem.db.findById(session, foodItemId);
+    final foodName = food?.name ?? 'Thực phẩm';
+    final members = await _familyGroups.listMembers(session, familyId);
+
+    final now = DateTime.now();
+    final remindAt = newExpiry.subtract(const Duration(days: 3));
+    final scheduledAt = remindAt.isBefore(now) ? now : remindAt;
+
+    final notifications = [
+      for (final member in members)
+        ScheduledNotifyInstance(
+          id: _reminderId(itemId, member.appUserId),
+          description: 'Thực phẩm sắp hết hạn: $foodName',
+          targetId: member.appUserId,
+          scheduledAt: scheduledAt,
+        ),
+    ];
+
+    if (notifications.isNotEmpty) {
+      await _notifications.createBatch(session, notifications);
+    }
   }
 
   /// Cập nhật thực phẩm trong tủ lạnh.

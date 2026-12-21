@@ -6,6 +6,7 @@ import 'package:intelli_homemaker_flutter/features/settings/data/meal_recipe_rep
 import 'package:intelli_homemaker_flutter/features/settings/data/mock_meal_recipe_repository.dart';
 import 'package:intelli_homemaker_flutter/features/settings/data/mock_settings_repository.dart';
 import 'package:intelli_homemaker_flutter/features/settings/data/serverpod_meal_recipe_repository.dart';
+import 'package:intelli_homemaker_flutter/features/settings/domain/meal_suggestion.dart';
 import 'package:intelli_homemaker_flutter/features/settings/domain/recipe.dart';
 import 'package:intelli_homemaker_flutter/features/settings/domain/recipe_draft.dart';
 import 'package:intelli_homemaker_flutter/features/settings/domain/recipe_ingredient.dart';
@@ -95,6 +96,13 @@ class UnsupportedMealRecipeRepository implements MealRecipeRepository {
 
   @override
   Future<bool> unbookmarkRecipe(String id) async => false;
+
+  @override
+  Future<List<MealSuggestion>> suggestMeals(
+    String familyGroupId, {
+    MealSuggestionSortOption sort = MealSuggestionSortOption.smart,
+    MealSuggestionRangeOption range = MealSuggestionRangeOption.all,
+  }) async => [];
 }
 
 class FailingMealRecipeRepository implements MealRecipeRepository {
@@ -149,6 +157,15 @@ class FailingMealRecipeRepository implements MealRecipeRepository {
 
   @override
   Future<bool> unbookmarkRecipe(String id) async => false;
+
+  @override
+  Future<List<MealSuggestion>> suggestMeals(
+    String familyGroupId, {
+    MealSuggestionSortOption sort = MealSuggestionSortOption.smart,
+    MealSuggestionRangeOption range = MealSuggestionRangeOption.all,
+  }) async {
+    throw Exception('Server suggestMeals failed');
+  }
 }
 
 void main() {
@@ -445,6 +462,70 @@ void main() {
         expect(options.foods, isNotEmpty);
         expect(options.units, isNotEmpty);
         ctrl.dispose();
+      },
+    );
+
+    test(
+      'loadSuggestions populates suggestions using the active family group',
+      () async {
+        final suggestCtrl = RecipesController(
+          repository: settingsRepo,
+          mealRecipeRepository: mealRecipeRepo,
+          activeFamilyIdProvider: () => 'fam-1',
+        );
+
+        await suggestCtrl.loadSuggestions();
+
+        expect(suggestCtrl.isLoadingSuggestions, isFalse);
+        expect(suggestCtrl.suggestionsError, isNull);
+        expect(suggestCtrl.suggestions, isNotEmpty);
+        expect(
+          suggestCtrl.suggestions.first.matchPercent,
+          inInclusiveRange(0, 100),
+        );
+
+        suggestCtrl.dispose();
+      },
+    );
+
+    test(
+      'loadSuggestions sets an error when there is no active family group',
+      () async {
+        final noFamilyCtrl = RecipesController(
+          repository: settingsRepo,
+          mealRecipeRepository: mealRecipeRepo,
+        );
+
+        await noFamilyCtrl.loadSuggestions();
+
+        expect(noFamilyCtrl.suggestions, isEmpty);
+        expect(
+          noFamilyCtrl.suggestionsError,
+          contains('nhóm gia đình'),
+        );
+
+        noFamilyCtrl.dispose();
+      },
+    );
+
+    test(
+      'loadSuggestions surfaces repository failures as suggestionsError',
+      () async {
+        final failingCtrl = RecipesController(
+          repository: settingsRepo,
+          mealRecipeRepository: FailingMealRecipeRepository(),
+          activeFamilyIdProvider: () => 'fam-1',
+        );
+
+        await failingCtrl.loadSuggestions();
+
+        expect(failingCtrl.suggestions, isEmpty);
+        expect(
+          failingCtrl.suggestionsError,
+          contains('Không thể tải gợi ý món ăn'),
+        );
+
+        failingCtrl.dispose();
       },
     );
   });
